@@ -1,0 +1,41 @@
+/*
+ * One block per palette. The name in data-palette on <html> (index.html) picks one.
+ * To add a palette, copy a block, rename it and change the values.
+ * Each value is light-dark(light mode, dark mode).
+ *
+ *   page      behind the label         on-page  text straight on the page
+ *   paper     the label itself         ink      text and rules
+ *   quiet     secondary text           track    empty part of meters, gridlines
+ *   accent    meters on Today          focus    keyboard focus ring
+ *   training, rest   chart columns by day type; must be easy to tell apart
+ *   mixed     weekly chart columns
+ */
+:root { color-scheme: light dark; }
+
+[data-palette="clay"] {
+  --page: light-dark(#e8e6dc, #141413);
+  --on-page: light-dark(#141413, #faf9f5);
+  --paper: light-dark(#faf9f5, #1f1e1d);
+  --ink: light-dark(#141413, #faf9f5);
+  --quiet: light-dark(#5e5d59, #b0aea5);
+  --track: light-dark(#e3e0d5, #3d3d3a);
+  --accent: light-dark(#cc6644, #d97757);
+  --focus: light-dark(#4a86c5, #6a9bcc);
+  --training: light-dark(#cc6644, #cc6644);
+  --rest: light-dark(#4a86c5, #4a86c5);
+  --mixed: light-dark(#73726c, #94928a);
+}
+
+[data-palette="packet"] {
+  --page: light-dark(#ffc72e, #2b2410);
+  --on-page: light-dark(#000, #ffc72e);
+  --paper: light-dark(#fff, #1b1a16);
+  --ink: light-dark(#000, #f6f2e6);
+  --quiet: light-dark(#595959, #aea998);
+  --track: light-dark(#e4e4e4, #3a3830);
+  --accent: light-dark(#000, #f6f2e6);
+  --focus: light-dark(#257de0, #338ced);
+  --training: light-dark(#257de0, #338ced);
+  --rest: light-dark(#f47230, #e76624);
+  --mixed: light-dark(#6b6b6b, #98948a);
+}

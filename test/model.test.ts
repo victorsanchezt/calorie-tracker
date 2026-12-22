@@ -1,0 +1,82 @@
+import { describe, expect, it } from "vitest";
+import { scaleFor } from "../client/chart.ts";
+import { pointsFor, rowsFor } from "../client/trends.ts";
+import { type Food, type Tracker, addUp, dayFor, isDate, shiftDate, targetFor } from "../src/model.ts";
+
+const food = (over: Partial<Food> = {}): Food => ({
+  date: "2026-01-05", time: null, food: "Toast", meal: "Snack", amount: "1 slice", guessed: false,
+  kcal: 100, low: null, high: null, protein: 4, carbs: 18, fat: 1, ...over,
+});
+const tracker = (over: Partial<Tracker> = {}): Tracker => ({ foods: [], days: [], sessions: [], targets: [], ...over });
+const session = { date: "2026-01-05", name: "Legs", start: null, end: null, minutes: 10, sets: 3, details: "" };
+
+describe("addUp", () => {
+  it("adds ranges, and uses the plain value where there is no range", () => {
+    const t = addUp([food(), food({ guessed: true, kcal: 300, low: 200, high: 450 })]);
+    expect(t).toMatchObject({ kcal: 400, low: 300, high: 550, guessed: 1, missing: 0 });
+  });
+  it("keeps the total inside the range when Notion has them the wrong way round", () => {
+    expect(addUp([food({ low: 150, high: 90 })])).toMatchObject({ low: 100, high: 100 });
+  });
+  it("counts foods without calories instead of hiding them", () => {
+    expect(addUp([food({ kcal: null })])).toMatchObject({ kcal: 0, missing: 1 });
+  });
+});
+
+describe("targetFor", () => {
+  const base = { protein: null, carbs: null, fat: null };
+  const targets = [
+    { from: "2026-02-01", type: "Rest" as const, kcal: 1900, ...base },
+    { from: "2026-01-01", type: "Rest" as const, kcal: 2000, ...base },
+    { from: "2026-01-01", type: "Training" as const, kcal: 2500, ...base },
+  ];
+  it("keeps the old target for days before a change", () => {
+    expect(targetFor(targets, "2026-01-31", "Rest")?.kcal).toBe(2000);
+    expect(targetFor(targets, "2026-02-01", "Rest")?.kcal).toBe(1900);
+    expect(targetFor(targets, "2026-02-01", "Training")?.kcal).toBe(2500);
+  });
+  it("has no target before the first one starts", () => {
+    expect(targetFor(targets, "2025-12-31", "Rest")).toBeNull();
+  });
+});
+
+describe("dayFor", () => {
+  it("makes any session a training day, however short", () => {
+    expect(dayFor(tracker({ sessions: [session] }), "2026-01-05").type).toBe("Training");
+  });
+  it("lets a day type set by hand win", () => {
+    const days = [{ date: "2026-01-05", type: "Rest" as const, steps: null }];
+    expect(dayFor(tracker({ sessions: [session], days }), "2026-01-05").type).toBe("Rest");
+  });
+  it("leaves the type open when nothing says", () => {
+    expect(dayFor(tracker(), "2026-01-05").type).toBeNull();
+  });
+  it("orders foods by time, with unknown times last", () => {
+    const foods = [food({ food: "c" }), food({ food: "b", time: "13:00" }), food({ food: "a", time: "08:10" })];
+    expect(dayFor(tracker({ foods }), "2026-01-05").foods.map((f) => f.food)).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("trends", () => {
+  it("treats a day with no food as a gap, not as zero", () => {
+    const rows = rowsFor(tracker({ foods: [food()] }), "2026-01-05", "2026-01-11");
+    expect(rows.map((r) => r.kcal)).toEqual([100, null, null, null, null, null, null]);
+    expect(pointsFor(rows, 7, { value: (r) => r.kcal })[0]?.value).toBe(100);
+  });
+  it("gives the axis clean steps that cover the data", () => {
+    expect(scaleFor(2900)).toEqual({ top: 3000, step: 1000 });
+    expect(scaleFor(0).top).toBeGreaterThan(0);
+  });
+});
+
+describe("dates", () => {
+  it("moves across months and years", () => {
+    expect(shiftDate("2025-12-31", 1)).toBe("2026-01-01");
+    expect(shiftDate("2026-03-01", -1)).toBe("2026-02-28");
+  });
+  it("rejects dates that do not exist", () => {
+    expect(isDate("2026-02-30")).toBe(false);
+    expect(isDate("2026-02-28")).toBe(true);
+    expect(isDate(null)).toBe(false);
+  });
+});

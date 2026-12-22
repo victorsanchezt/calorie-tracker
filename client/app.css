@@ -1,0 +1,120 @@
+@font-face {
+  font-family: "Libre Franklin";
+  src: url("/font.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Laid out like a nutrition label. All colours come from palettes.css. */
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--page); -webkit-text-size-adjust: 100%; }
+body {
+  font: 400 1rem/1.4 "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
+  color: var(--ink);
+  padding: calc(8px + env(safe-area-inset-top)) 0 calc(76px + env(safe-area-inset-bottom));
+}
+button { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+ul { list-style: none; padding: 0; }
+b, strong { font-weight: 800; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+#view[aria-busy] .label { opacity: 0.6; }
+.notice { text-align: center; color: var(--on-page); font-weight: 600; padding: 4px 0 10px; }
+
+.label {
+  width: min(100% - 16px, 480px);
+  margin: 0 auto;
+  padding: 10px 12px 12px;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+}
+.label h1 { font-size: 3.25rem; font-weight: 900; line-height: 1; letter-spacing: -0.045em; }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.quiet { color: var(--quiet); font-weight: 400; }
+
+/* As on a printed label, the thickest rules separate the main parts. */
+.label > header { padding-bottom: 10px; }
+.calories { border-top: 14px solid var(--ink); padding: 6px 0 10px; }
+.macros { border-top: 7px solid var(--ink); padding-top: 6px; }
+.foods, .activity { border-top: 14px solid var(--ink); padding-top: 6px; }
+.label > footer { border-top: 7px solid var(--ink); padding-top: 8px; font-size: 0.875rem; }
+
+.steps { display: flex; align-self: center; margin-right: -8px; }
+.steps button { width: 44px; height: 44px; font-size: 2.25rem; font-weight: 700; line-height: 1; }
+.steps button:disabled { opacity: 0.25; cursor: default; }
+
+.plan { align-items: center; margin-top: 8px; }
+.switch { display: flex; flex: none; border: 1px solid var(--ink); }
+.switch button { min-height: 40px; padding: 0 12px; font-weight: 600; flex: 1; }
+.switch button + button { border-left: 1px solid var(--ink); }
+.switch button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+.total h2 { font-size: 2rem; font-weight: 900; letter-spacing: -0.03em; }
+.total strong { font-size: 3.5rem; font-weight: 900; line-height: 1.05; letter-spacing: -0.045em; }
+
+.meter { position: relative; display: flex; height: 8px; background: var(--track); margin: 4px 0 6px; }
+.calories .meter { height: 20px; }
+.meter .solid { background: var(--accent); }
+.meter .unsure { background: repeating-linear-gradient(135deg, var(--accent) 0 2px, transparent 2px 6px); }
+.meter .mark { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1px; background: var(--ink); outline: 2px solid var(--paper); }
+
+.macro { border-top: 1px solid var(--ink); padding: 6px 0 4px; }
+
+.meal + .meal { border-top: 7px solid var(--ink); padding-top: 6px; margin-top: 6px; }
+.meal h3 { font-size: 1.25rem; font-weight: 800; }
+.time { font-size: 1rem; font-weight: 400; color: var(--quiet); }
+.meal li { border-top: 1px solid var(--track); padding: 7px 0; }
+.meal li > span:first-child { overflow-wrap: anywhere; min-width: 0; }
+.figure { flex: none; text-align: right; font-variant-numeric: tabular-nums; }
+.figure small { display: block; font-size: 0.8125rem; color: var(--quiet); }
+.foods { padding-bottom: 12px; }
+
+.activity > * { padding: 8px 0; }
+.activity > * + * { border-top: 1px solid var(--track); }
+.activity summary { cursor: pointer; list-style: none; }
+.activity summary::-webkit-details-marker { display: none; }
+.activity summary span { text-decoration: underline; text-underline-offset: 3px; }
+.sets { padding-top: 6px; font-size: 0.9375rem; }
+.sets li { padding: 3px 0; overflow-wrap: anywhere; }
+
+.trends header .switch { margin: 10px 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; border-top: 14px solid var(--ink); padding: 10px 0; font-size: 0.875rem; }
+.legend li::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; background: var(--mixed); }
+.legend .training::before { background: var(--training); }
+.legend .rest::before { background: var(--rest); }
+.legend .target::before { height: 2px; vertical-align: 4px; background: var(--ink); }
+
+.chart { border-top: 7px solid var(--ink); padding: 8px 0 12px; }
+.chart h2 { font-size: 1.5rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1.2; }
+.readout { min-height: 2.8em; font-size: 0.9375rem; }
+.chart svg:focus:not(:focus-visible) { outline: none; }
+.chart svg { display: block; touch-action: pan-y; overflow: visible; }
+.chart text { font-size: 12px; fill: var(--quiet); font-variant-numeric: tabular-nums; }
+.grid { stroke: var(--track); }
+.baseline { stroke: var(--quiet); }
+.target { stroke: var(--ink); stroke-width: 2; }
+path.training { fill: var(--training); }
+path.rest { fill: var(--rest); }
+path.mixed { fill: var(--mixed); }
+.selecting .column:not(.selected) { opacity: 0.35; }
+.chart details { margin-top: 6px; font-size: 0.875rem; }
+.chart summary { cursor: pointer; padding: 8px 0; color: var(--quiet); }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 5px 0 5px 8px; border-top: 1px solid var(--track); font-weight: 400; }
+thead th { font-weight: 700; border: 0; }
+tr > :first-child { text-align: left; padding-left: 0; }
+
+.retry { margin-top: 12px; min-height: 44px; padding: 0 18px; background: var(--ink); color: var(--paper); font-weight: 700; }
+
+#tabs {
+  position: fixed; inset: auto 0 0; display: flex; justify-content: center;
+  background: var(--paper); border-top: 1px solid var(--ink); padding-bottom: env(safe-area-inset-bottom);
+}
+#tabs a { flex: 0 1 240px; padding: 14px 0 11px; text-align: center; color: var(--ink); font-weight: 600; text-decoration: none; border-top: 5px solid transparent; }
+#tabs a[aria-current] { font-weight: 900; border-top-color: var(--ink); }
+
+/* Matches chartWidth() in app.ts. */
+@media (min-width: 900px) {
+  .label.trends { width: min(100% - 16px, 960px); }
+  .charts { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; }
+}
