@@ -21,6 +21,7 @@ export function demoData(today: string, from: string, to: string): Tracker {
       { from: "2020-01-01", type: "Training", kcal: 2600, protein: 150, carbs: 325, fat: 78 },
       { from: "2020-01-01", type: "Rest", kcal: 2200, protein: 140, carbs: 245, fat: 73 },
     ],
+    body: [{ from: "2020-01-01", kg: 70, cm: 172, birthYear: 1990, sex: "Male" }],
   };
   for (let date = from; date <= to; date = shiftDate(date, 1)) {
     const n = Math.floor(Date.parse(date) / 86_400_000);

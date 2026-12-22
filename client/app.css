@@ -29,6 +29,7 @@ b, strong { font-weight: 800; }
   border: 1px solid var(--ink);
 }
 .label h1 { font-size: 3.25rem; font-weight: 900; line-height: 1; letter-spacing: -0.045em; }
+.label h1.long { font-size: min(11.5vw, 3.25rem); }
 .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .quiet { color: var(--quiet); font-weight: 400; }
 
@@ -93,9 +94,11 @@ b, strong { font-weight: 800; }
 .grid { stroke: var(--track); }
 .baseline { stroke: var(--quiet); }
 .target { stroke: var(--ink); stroke-width: 2; }
-path.training { fill: var(--training); }
-path.rest { fill: var(--rest); }
-path.mixed { fill: var(--mixed); }
+rect.training { fill: var(--training); }
+rect.rest { fill: var(--rest); }
+rect.mixed { fill: var(--mixed); }
+/* Days touch, so soft edges would show as faint seams. */
+.column rect { shape-rendering: crispEdges; }
 .selecting .column:not(.selected) { opacity: 0.35; }
 .chart details { margin-top: 6px; font-size: 0.875rem; }
 .chart summary { cursor: pointer; padding: 8px 0; color: var(--quiet); }
@@ -103,6 +106,24 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
 th, td { text-align: right; padding: 5px 0 5px 8px; border-top: 1px solid var(--track); font-weight: 400; }
 thead th { font-weight: 700; border: 0; }
 tr > :first-child { text-align: left; padding-left: 0; }
+
+.maintenance { border-top: 7px solid var(--ink); padding: 6px 0 8px; }
+.maintenance h2 { font-size: 1.25rem; font-weight: 800; }
+.maintenance strong { font-size: 1.25rem; }
+.maintenance summary { cursor: pointer; padding: 6px 0; color: var(--quiet); }
+.maintenance li { border-top: 1px solid var(--track); padding: 6px 0; }
+
+.month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 14px solid var(--ink); padding-top: 6px; }
+.month > span { text-align: center; font-size: 0.8125rem; color: var(--quiet); padding: 4px 0; }
+.month button { min-height: 62px; display: flex; flex-direction: column; align-items: center; gap: 5px; padding-top: 7px; border-top: 1px solid var(--track); font-weight: 600; font-variant-numeric: tabular-nums; }
+.month button:disabled { opacity: 0.35; cursor: default; }
+.month [aria-current] { background: var(--ink); color: var(--paper); }
+.dots { display: flex; gap: 3px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid currentColor; opacity: 0.35; }
+.dot.on { background: currentColor; opacity: 1; }
+.dot.gym { width: 10px; height: 10px; border: 0; background: var(--training); opacity: 1; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 16px; border-top: 7px solid var(--ink); margin-top: 6px; padding-top: 10px; font-size: 0.875rem; }
+.key li { display: flex; align-items: center; gap: 6px; }
 
 .retry { margin-top: 12px; min-height: 44px; padding: 0 18px; background: var(--ink); color: var(--paper); font-weight: 700; }
 

@@ -12,6 +12,8 @@
   ],
   "workers_dev": true,
   "preview_urls": true,
+  // Required for the preview Cloudflare builds for each pull request. Previews get no Notion token.
+  "previews": {},
   "observability": { "enabled": true },
   // Pretends to be signed in during `npm run dev`. It has no effect on the live site.
   "access": { "dev": { "aud": "local-development" } }

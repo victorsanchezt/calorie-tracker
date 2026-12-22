@@ -52,7 +52,6 @@ export function columnChart(options: ChartOptions, width: number): HTMLElement {
   const { top, step } = scaleFor(Math.max(...points.map((p) => Math.max(p.value ?? 0, p.target ?? 0))));
   const plot = HEIGHT - TOP - BOTTOM;
   const slot = (width - LEFT) / points.length;
-  const bar = Math.min(24, Math.max(2, slot - 2));
   const y = (v: number) => TOP + plot * (1 - v / top);
   const x = (i: number) => LEFT + slot * i;
 
@@ -70,11 +69,9 @@ export function columnChart(options: ChartOptions, width: number): HTMLElement {
   const columns = points.map((p, i) => {
     const g = s("g", { class: "column" });
     if (p.value) {
-      const left = x(i) + (slot - bar) / 2;
-      const r = Math.min(4, bar / 2, y(0) - y(p.value));
-      g.append(s("path", {
+      g.append(s("rect", {
         class: p.type ? p.type.toLowerCase() : "mixed",
-        d: `M${left} ${y(0)}V${y(p.value) + r}q0 ${-r} ${r} ${-r}h${bar - 2 * r}q${r} 0 ${r} ${r}V${y(0)}Z`,
+        x: x(i), y: y(p.value), width: slot, height: y(0) - y(p.value),
       }));
     }
     svg.append(g);

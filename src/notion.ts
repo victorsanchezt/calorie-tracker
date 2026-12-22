@@ -1,4 +1,4 @@
-import type { DayType, Target, Tracker } from "./model.ts";
+import type { Body, DayType, Target, Tracker } from "./model.ts";
 
 const API = "https://api.notion.com/v1";
 // From 2026-12-01 on, queries return only titles unless every column is named,
@@ -9,8 +9,8 @@ const VERSION = "2026-03-11";
 export class SetupError extends Error {}
 
 type Json = Record<string, any>;
-type Names = "Meals" | "Days" | "Gym sessions" | "Targets";
-const NAMES: Names[] = ["Meals", "Days", "Gym sessions", "Targets"];
+type Names = "Meals" | "Days" | "Gym sessions" | "Targets" | "Body";
+const NAMES: Names[] = ["Meals", "Days", "Gym sessions", "Targets", "Body"];
 
 const text = (p?: Json): string =>
   ((p?.title ?? p?.rich_text ?? []) as Json[]).map((t) => t.plain_text ?? "").join("");
@@ -90,11 +90,12 @@ export async function readTracker(
   };
   const rows = async (name: Names, body: Json) =>
     (await all(token, `/data_sources/${ids[name]}/query`, body)).map((r) => r.properties as Json);
-  const [foods, days, sessions, targets] = await Promise.all([
+  const [foods, days, sessions, targets, body] = await Promise.all([
     rows("Meals", { ...between, sorts: [{ timestamp: "created_time", direction: "ascending" }] }),
     rows("Days", between),
     rows("Gym sessions", between),
     rows("Targets", {}),
+    rows("Body", {}),
   ]);
   return {
     foods: foods.map((p) => ({
@@ -126,6 +127,14 @@ export async function readTracker(
       const kcal = number(p.kcal);
       if (!type || !kcal || !date(p.From)) return [];
       return [{ from: date(p.From), type, kcal, protein: number(p.Protein), carbs: number(p.Carbs), fat: number(p.Fat) }];
+    }),
+    body: body.flatMap((p): Body[] => {
+      const sex = select(p.Sex);
+      if (!date(p.From)) return [];
+      return [{
+        from: date(p.From), kg: number(p.Weight), cm: number(p.Height), birthYear: number(p["Birth year"]),
+        sex: sex === "Female" || sex === "Male" ? sex : null,
+      }];
     }),
   };
 }

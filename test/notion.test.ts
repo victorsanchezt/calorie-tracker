@@ -7,8 +7,8 @@ const words = (t: string) => ({ rich_text: [{ plain_text: t }] });
 const source = (id: string, name: string) => ({ id, ...title(name) });
 const page = (results: unknown[], next: string | null = null) =>
   Response.json({ results, has_more: next !== null, next_cursor: next });
-const four = [source("m", "Meals"), source("d", "Days"), source("g", "Gym sessions"), source("t", "Targets")];
-const ids = { Meals: "m", Days: "d", "Gym sessions": "g", Targets: "t" };
+const all = [source("m", "Meals"), source("d", "Days"), source("g", "Gym sessions"), source("t", "Targets"), source("b", "Body")];
+const ids = { Meals: "m", Days: "d", "Gym sessions": "g", Targets: "t", Body: "b" };
 
 function mockFetch(answer: (path: string, body: any) => Response) {
   const mock = vi.fn(async (url: string, init: RequestInit) =>
@@ -19,16 +19,16 @@ function mockFetch(answer: (path: string, body: any) => Response) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("findSources", () => {
-  it("finds the four databases by name, across pages", async () => {
-    mockFetch((_, body) => (body.start_cursor ? page(four.slice(2)) : page(four.slice(0, 2), "next")));
+  it("finds the databases by name, across pages", async () => {
+    mockFetch((_, body) => (body.start_cursor ? page(all.slice(2)) : page(all.slice(0, 2), "next")));
     expect(await findSources(TOKEN)).toEqual(ids);
   });
   it("names the database it can't find", async () => {
-    mockFetch(() => page(four.slice(0, 3)));
+    mockFetch(() => page(all.filter((s) => s.id !== "t")));
     await expect(findSources(TOKEN)).rejects.toThrow('"Targets"');
   });
   it("refuses to guess between two with the same name", async () => {
-    mockFetch(() => page([...four, source("m2", "Meals")]));
+    mockFetch(() => page([...all, source("m2", "Meals")]));
     await expect(findSources(TOKEN)).rejects.toThrow("more than one");
   });
   it("explains a rejected token without repeating it", async () => {
@@ -73,7 +73,7 @@ describe("readTracker", () => {
       return new Response("", { status: 429, headers: { "Retry-After": "0.01" } });
     });
     await readTracker(TOKEN, ids, "2026-01-05", "2026-01-05");
-    expect(mock).toHaveBeenCalledTimes(5);
+    expect(mock).toHaveBeenCalledTimes(6);
   });
 });
 

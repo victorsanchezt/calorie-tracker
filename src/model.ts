@@ -44,11 +44,21 @@ export interface Target {
   fat: number | null;
 }
 
+/** What the maintenance estimate needs. Any part can be missing in Notion. */
+export interface Body {
+  from: string;
+  kg: number | null;
+  cm: number | null;
+  birthYear: number | null;
+  sex: "Female" | "Male" | null;
+}
+
 export interface Tracker {
   foods: Food[];
   days: DayRow[];
   sessions: Session[];
   targets: Target[];
+  body: Body[];
 }
 
 export interface Totals {
@@ -121,6 +131,46 @@ export function dayFor(data: Tracker, date: string): Day {
     sessions,
     steps: row?.steps ?? null,
   };
+}
+
+export interface Maintenance {
+  /** Resting calories plus digestion and ordinary moving about. */
+  base: number;
+  /** Null when no steps were logged. */
+  walking: number | null;
+  gym: number;
+  total: number;
+}
+
+/** The body details in force on a date. Days before the first row use the first row. */
+export function bodyFor(rows: Body[], date: string): Body | null {
+  const sorted = [...rows].sort((a, b) => a.from.localeCompare(b.from));
+  return sorted.findLast((b) => b.from <= date) ?? sorted[0] ?? null;
+}
+
+/** Everyday multiplier for a day without walks or training. */
+const EVERYDAY = 1.2;
+/** Walking on the flat above resting, from the ACSM equation (0.1 ml oxygen per kg per metre). */
+const WALK_KCAL_PER_KG_KM = 0.5;
+const STEP_LENGTH_PER_HEIGHT = 0.414;
+/** Heavy lifting is 5 MET in the 2024 Compendium of Physical Activities; 1 of those is already in the resting part. */
+const LIFTING_MET = 5 - 1;
+
+/**
+ * Calories that would keep weight steady on a day, or null when body details are missing.
+ * Resting calories use the Mifflin-St Jeor equation. Walking and lifting count only what
+ * they add above resting, so nothing is counted twice.
+ */
+export function maintenanceFor(body: Body | null, day: Day): Maintenance | null {
+  if (!body?.kg || !body.cm || !body.birthYear || !body.sex) return null;
+  const age = Number(day.date.slice(0, 4)) - body.birthYear;
+  const resting = 10 * body.kg + 6.25 * body.cm - 5 * age + (body.sex === "Male" ? 5 : -161);
+  const base = resting * EVERYDAY;
+  const km = day.steps === null ? null : (day.steps * STEP_LENGTH_PER_HEIGHT * body.cm) / 100_000;
+  const walking = km === null ? null : km * body.kg * WALK_KCAL_PER_KG_KM;
+  const hours = day.sessions.reduce((sum, s) => sum + (s.minutes ?? 0), 0) / 60;
+  const gym = hours * body.kg * LIFTING_MET;
+  return { base, walking, gym, total: base + (walking ?? 0) + gym };
 }
 
 /**
