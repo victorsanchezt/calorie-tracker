@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "calorie-tracker",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "build": { "command": "node scripts/build.mjs", "watch_dir": ["client", "src"] },
+  // The page is bundled into the Worker instead of using Static Assets,
+  // because Static Assets do not pass the login (ctx.access) to the Worker.
+  "rules": [
+    { "type": "Text", "globs": ["**/*.html", "**/*.css", "**/app.js.txt"], "fallthrough": false },
+    { "type": "Data", "globs": ["**/*.woff2"], "fallthrough": false }
+  ],
+  "workers_dev": true,
+  "preview_urls": true,
+  "observability": { "enabled": true },
+  // Pretends to be signed in during `npm run dev`. It has no effect on the live site.
+  "access": { "dev": { "aud": "local-development" } }
+}

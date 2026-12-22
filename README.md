@@ -1,9 +1,58 @@
 # Calorie tracker
 
-A personal dashboard for calories, macros and training. It reads from Notion and runs on Cloudflare.
+A personal dashboard for calories, macros, gym sessions and steps. Meals are logged to Notion by Claude; this app only reads them. It runs as one Cloudflare Worker behind a Cloudflare Access login.
 
-Work in progress.
+- **Today** compares what was eaten with that day's target. Food values are estimates, and a hatched bar shows the likely range when portions were guessed.
+- **Trends** shows calories, protein, gym time and steps over 7 days, 30 days or 12 weeks.
 
-## Secrets
+## Privacy
 
-This repository is public. Real settings go in `.env`, which git ignores, or in Cloudflare secrets. `.env.example` lists the names only. Tests and demos use made-up data.
+This repository is public and holds no real data. Targets, meals and settings live in Notion and Cloudflare.
+
+- `.env` holds local settings and is ignored by git. `.env.example` lists the names only.
+- The Notion token is a Cloudflare secret. It never reaches the browser.
+- The Worker answers nothing until the Cloudflare Access login is switched on.
+- Tests and the demo use made-up data.
+
+## Notion databases
+
+The app finds these by name, so keep the names and fields as they are.
+
+| Database | Fields the app reads |
+|---|---|
+| Meals | Food, Date, Time (`HH:MM`), Meal, Amount, Amount was (Stated or Guessed), kcal, kcal low, kcal high, Protein, Carbs, Fat |
+| Days | Date, Day type (Training or Rest), Steps |
+| Gym sessions | Session, Date, Start (UTC), End (UTC), Minutes, Working sets, Details |
+| Targets | From, Day type, kcal, Protein, Carbs, Fat |
+
+A target applies from its From date until a later row of the same day type starts.
+
+## How the numbers work
+
+- A day's range adds up every low value and every high value, so it assumes all guesses are off the same way. The real total should rarely fall outside it.
+- Day type comes from Days. If it is empty, any gym session makes it a training day. Otherwise the page starts with the rest target and lets you switch; that choice stays on the device.
+- In Trends, a day without food is a gap, not zero. Days without a day type count as rest days.
+- Gym times are shown in the device's current time zone.
+
+## Run it locally
+
+Needs Node 22 or later.
+
+```sh
+npm install
+npm run demo        # writes dist/demo.html, a page with made-up data
+npm run typecheck
+npm test
+
+cp .env.example .env   # then fill in .env to use real data
+npm run dev
+```
+
+## Set it up on Cloudflare
+
+1. In Notion's [developer portal](https://app.notion.com/developers/connections), create an internal connection with only the read content capability. Under Content access, give it only the page that holds the databases.
+2. In Cloudflare, open Workers & Pages, choose Create application, then GitHub, and pick this repository. Keep the name `calorie-tracker`. Set the build command to `npm run typecheck && npm test` and the deploy command to `npx wrangler deploy`.
+3. In the Worker's Settings, under Variables and Secrets, add `NOTION_TOKEN` with the type Secret.
+4. In the Worker's Access tab, choose Protect this Worker behind Access, then All traffic, and allow only yourself.
+
+Each push to `main` then deploys on its own.
