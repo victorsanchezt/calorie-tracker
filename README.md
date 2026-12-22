@@ -34,6 +34,10 @@ A target applies from its From date until a later row of the same day type start
 - In Trends, a day without food is a gap, not zero. Days without a day type count as rest days.
 - Gym times are shown in the device's current time zone.
 
+## Colours
+
+Every colour is in `client/palettes.css`. To add a palette, copy a block there, give it a new name and change the values; each line holds the light and dark colour. To use it, put its name in `data-palette` at the top of `client/index.html`.
+
 ## Run it locally
 
 Needs Node 22 or later.

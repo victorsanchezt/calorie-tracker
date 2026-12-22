@@ -5,35 +5,9 @@
   font-display: swap;
 }
 
-/* A nutrition label stuck on a yellow packet. */
-:root {
-  color-scheme: light dark;
-  --packet: #ffc72e;
-  --on-packet: #000;
-  --paper: #fff;
-  --ink: #000;
-  --quiet: #595959;
-  --track: #e4e4e4;
-  --training: #257de0;
-  --rest: #f47230;
-  --mixed: #6b6b6b;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --packet: #2b2410;
-    --on-packet: #ffc72e;
-    --paper: #1b1a16;
-    --ink: #f6f2e6;
-    --quiet: #aea998;
-    --track: #3a3830;
-    --training: #338ced;
-    --rest: #e76624;
-    --mixed: #98948a;
-  }
-}
-
+/* Laid out like a nutrition label. All colours come from palettes.css. */
 * { box-sizing: border-box; margin: 0; }
-html { background: var(--packet); -webkit-text-size-adjust: 100%; }
+html { background: var(--page); -webkit-text-size-adjust: 100%; }
 body {
   font: 400 1rem/1.4 "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
   color: var(--ink);
@@ -42,10 +16,10 @@ body {
 button { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
 ul { list-style: none; padding: 0; }
 b, strong { font-weight: 800; }
-:focus-visible { outline: 3px solid var(--training); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 #view[aria-busy] .label { opacity: 0.6; }
-.notice { text-align: center; color: var(--on-packet); font-weight: 600; padding: 4px 0 10px; }
+.notice { text-align: center; color: var(--on-page); font-weight: 600; padding: 4px 0 10px; }
 
 .label {
   width: min(100% - 16px, 480px);
@@ -80,8 +54,8 @@ b, strong { font-weight: 800; }
 
 .meter { position: relative; display: flex; height: 8px; background: var(--track); margin: 4px 0 6px; }
 .calories .meter { height: 20px; }
-.meter .solid { background: var(--ink); }
-.meter .unsure { background: repeating-linear-gradient(135deg, var(--ink) 0 2px, transparent 2px 6px); }
+.meter .solid { background: var(--accent); }
+.meter .unsure { background: repeating-linear-gradient(135deg, var(--accent) 0 2px, transparent 2px 6px); }
 .meter .mark { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1px; background: var(--ink); outline: 2px solid var(--paper); }
 
 .macro { border-top: 1px solid var(--ink); padding: 6px 0 4px; }

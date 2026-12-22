@@ -1,5 +1,6 @@
 import html from "../client/index.html";
 import css from "../client/app.css";
+import palettes from "../client/palettes.css";
 import js from "../dist/app.js.txt";
 import font from "../node_modules/@fontsource-variable/libre-franklin/files/libre-franklin-latin-wght-normal.woff2";
 import { daysBetween, isDate } from "./model.ts";
@@ -59,7 +60,7 @@ export default {
     const url = new URL(request.url);
     switch (url.pathname) {
       case "/": return reply(html, "text/html; charset=utf-8");
-      case "/app.css": return reply(css, "text/css; charset=utf-8");
+      case "/app.css": return reply(palettes + css, "text/css; charset=utf-8");
       case "/app.js": return reply(js, "text/javascript; charset=utf-8");
       case "/font.woff2": return reply(font, "font/woff2", 200, "private, max-age=31536000");
       case "/api/data": return data(url, env);

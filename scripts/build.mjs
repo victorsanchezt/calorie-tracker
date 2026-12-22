@@ -23,7 +23,8 @@ if (!demo) {
     "node_modules/@fontsource-variable/libre-franklin/files/libre-franklin-latin-wght-normal.woff2",
     "base64",
   );
-  const css = (await readFile("client/app.css", "utf8")).replace(
+  const palettes = await readFile("client/palettes.css", "utf8");
+  const css = palettes + (await readFile("client/app.css", "utf8")).replace(
     "/font.woff2",
     `data:font/woff2;base64,${font}`,
   );

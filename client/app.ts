@@ -87,6 +87,13 @@ async function show(force = false): Promise<void> {
 
 addEventListener("hashchange", () => { scrollTo(0, 0); void show(); });
 
+// Phones tint the bar above the page with this colour.
+const dark = matchMedia("(prefers-color-scheme: dark)");
+const tintBrowser = () => document.querySelector("meta[name=theme-color]")
+  ?.setAttribute("content", getComputedStyle(document.documentElement).backgroundColor);
+dark.addEventListener("change", tintBrowser);
+tintBrowser();
+
 let width = innerWidth;
 addEventListener("resize", () => {
   // Phones fire this while scrolling, when only the height changes.
