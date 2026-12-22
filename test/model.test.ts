@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { scaleFor } from "../client/chart.ts";
 import { pointsFor, rowsFor } from "../client/trends.ts";
-import { type Food, type Tracker, addUp, dayFor, isDate, shiftDate, targetFor } from "../src/model.ts";
+import { type Food, type Tracker, addUp, dayFor, isDate, isTypeOpen, shiftDate, targetFor } from "../src/model.ts";
 
 const food = (over: Partial<Food> = {}): Food => ({
   date: "2026-01-05", time: null, food: "Toast", meal: "Snack", amount: "1 slice", guessed: false,
@@ -50,6 +50,12 @@ describe("dayFor", () => {
   });
   it("leaves the type open when nothing says", () => {
     expect(dayFor(tracker(), "2026-01-05").type).toBeNull();
+  });
+  it("treats Rest as open today, but settled once the day is over", () => {
+    const rest = dayFor(tracker({ days: [{ date: "2026-01-05", type: "Rest", steps: null }] }), "2026-01-05");
+    expect(isTypeOpen(rest, "2026-01-05")).toBe(true);
+    expect(isTypeOpen(rest, "2026-01-06")).toBe(false);
+    expect(isTypeOpen(dayFor(tracker({ sessions: [session] }), "2026-01-05"), "2026-01-05")).toBe(false);
   });
   it("orders foods by time, with unknown times last", () => {
     const foods = [food({ food: "c" }), food({ food: "b", time: "13:00" }), food({ food: "a", time: "08:10" })];
