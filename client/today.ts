@@ -1,4 +1,4 @@
-import { type Day, type DayType, type Food, type Target, type Tracker, addUp, dayFor, targetFor } from "../src/model.ts";
+import { type Day, type DayType, type Food, type Target, type Tracker, addUp, dayFor, isTypeOpen, targetFor } from "../src/model.ts";
 import { h, styled } from "./dom.ts";
 import { duration, grams, localTime, longDate, num, weekday } from "./format.ts";
 
@@ -86,7 +86,8 @@ export interface TodayActions {
 
 export function todayView(data: Tracker, date: string, today: string, plan: DayType, actions: TodayActions): HTMLElement {
   const day = dayFor(data, date);
-  const type = day.type ?? plan;
+  const open = isTypeOpen(day, today);
+  const type = open ? plan : day.type!;
   const target = targetFor(data.targets, date, type);
   const t = day.totals;
 
@@ -101,7 +102,7 @@ export function todayView(data: Tracker, date: string, today: string, plan: DayT
           h("button", { type: "button", "aria-label": "Previous day", onclick: () => actions.go(-1) }, "‹"),
           h("button", { type: "button", "aria-label": "Next day", disabled: date >= today, onclick: () => actions.go(1) }, "›"))),
       h("p", {}, date === today ? `${weekday(date)} ${longDate(date)}` : longDate(date)),
-      day.type
+      !open
         ? h("p", {}, h("b", {}, `${day.type} day`))
         : h("div", { class: "row plan" },
             h("span", {}, date === today ? "No session logged yet. Compare with" : "No day type logged. Compare with"),

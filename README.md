@@ -30,7 +30,7 @@ A target applies from its From date until a later row of the same day type start
 ## How the numbers work
 
 - A day's range adds up every low value and every high value, so it assumes all guesses are off the same way. The real total should rarely fall outside it.
-- Day type comes from Days. If it is empty, any gym session makes it a training day. Otherwise the page starts with the rest target and lets you switch; that choice stays on the device.
+- Day type comes from Days. If it is empty, any gym session makes it a training day. Until a session is logged, today starts with the rest target and lets you switch; that choice stays on the device.
 - In Trends, a day without food is a gap, not zero. Days without a day type count as rest days.
 - Gym times are shown in the device's current time zone.
 

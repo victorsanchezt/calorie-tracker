@@ -123,6 +123,14 @@ export function dayFor(data: Tracker, date: string): Day {
   };
 }
 
+/**
+ * Whether the day type can still change. Notion can say Rest for today before
+ * a gym session has been logged, so that is a starting point, not an answer.
+ */
+export function isTypeOpen(day: Day, today: string): boolean {
+  return day.type === null || (day.type === "Rest" && day.date === today);
+}
+
 export function average(values: (number | null)[]): number | null {
   const known = values.filter((v): v is number => v !== null);
   return known.length ? known.reduce((a, b) => a + b, 0) / known.length : null;
