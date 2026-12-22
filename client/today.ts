@@ -1,5 +1,5 @@
-import { type Day, type DayType, type Food, type Target, type Tracker, addUp, dayFor, isTypeOpen, targetFor } from "../src/model.ts";
-import { h, styled } from "./dom.ts";
+import { type Day, type DayType, type Food, type Target, type Tracker, addUp, dayFor, bodyFor, isTypeOpen, maintenanceFor, targetFor } from "../src/model.ts";
+import { h, heading, styled } from "./dom.ts";
 import { duration, grams, localTime, longDate, num, weekday } from "./format.ts";
 
 /** Usual times, used only to order meals that have no time in Notion. */
@@ -34,6 +34,31 @@ function calories(day: Day, target: Target | null): HTMLElement {
     ranged && h("p", { class: "quiet" }, `Likely between ${num(t.low)} and ${num(t.high)}, as some portions were guessed.`),
     t.missing > 0 && h("p", { class: "quiet" },
       `${t.missing} ${t.missing === 1 ? "food has" : "foods have"} no calories in Notion, so this total is too low.`));
+}
+
+/** Published formulas are usually within about 10% for one person. */
+const MARGIN = 0.1;
+const tens = (v: number) => num(Math.round(v / 10) * 10);
+
+function maintenance(data: Tracker, day: Day, today: string): HTMLElement {
+  const m = maintenanceFor(bodyFor(data.body, day.date), day);
+  const title = h("h2", {}, "Maintenance");
+  if (!m)
+    return h("section", { class: "maintenance" }, title,
+      h("p", { class: "quiet" }, "Fill in weight, height, birth year and sex in Body in Notion to see this."));
+  const over = day.totals.kcal - m.total;
+  const settled = day.date < today && m.walking !== null;
+  return h("section", { class: "maintenance" },
+    h("div", { class: "row" }, title, h("strong", {}, `${settled ? "about" : "at least"} ${tens(m.total)}`)),
+    settled && day.foods.length > 0 && h("p", {}, `You ate about ${tens(Math.abs(over))} kcal ${over < 0 ? "less" : "more"} than this.`),
+    h("p", { class: "quiet" }, settled
+      ? `Likely between ${tens(m.total * (1 - MARGIN))} and ${tens(m.total * (1 + MARGIN))}. An estimate, separate from your target.`
+      : m.walking === null ? "Steps aren't logged, so walking is missing here." : "Goes up as today's steps and gym time come in."),
+    h("details", {}, h("summary", {}, "What it's made of"),
+      h("ul", {},
+        h("li", { class: "row" }, h("span", {}, "Resting and everyday living"), h("span", {}, tens(m.base))),
+        h("li", { class: "row" }, h("span", {}, "Walking"), h("span", {}, m.walking === null ? "–" : tens(m.walking))),
+        h("li", { class: "row" }, h("span", {}, "Gym"), h("span", {}, tens(m.gym))))));
 }
 
 function macro(name: string, value: number, target: number | null | undefined): HTMLElement {
@@ -97,7 +122,7 @@ export function todayView(data: Tracker, date: string, today: string, plan: DayT
   return h("article", { class: "label" },
     h("header", {},
       h("div", { class: "row" },
-        h("h1", {}, date === today ? "Today" : weekday(date)),
+        heading(date === today ? "Today" : weekday(date)),
         h("div", { class: "steps" },
           h("button", { type: "button", "aria-label": "Previous day", onclick: () => actions.go(-1) }, "‹"),
           h("button", { type: "button", "aria-label": "Next day", disabled: date >= today, onclick: () => actions.go(1) }, "›"))),
@@ -113,6 +138,7 @@ export function todayView(data: Tracker, date: string, today: string, plan: DayT
       macro("Protein", t.protein, target?.protein),
       macro("Carbs", t.carbs, target?.carbs),
       macro("Fat", t.fat, target?.fat)),
+    maintenance(data, day, today),
     h("section", { class: "foods" },
       ...(day.foods.length ? meals(day.foods)
         : [h("p", {}, date === today

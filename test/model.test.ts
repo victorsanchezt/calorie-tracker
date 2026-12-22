@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { scaleFor } from "../client/chart.ts";
 import { pointsFor, rowsFor } from "../client/trends.ts";
-import { type Food, type Tracker, addUp, dayFor, isDate, isTypeOpen, shiftDate, targetFor } from "../src/model.ts";
+import { type Food, type Tracker, addUp, bodyFor, dayFor, isDate, isTypeOpen, maintenanceFor, shiftDate, targetFor } from "../src/model.ts";
 
 const food = (over: Partial<Food> = {}): Food => ({
   date: "2026-01-05", time: null, food: "Toast", meal: "Snack", amount: "1 slice", guessed: false,
   kcal: 100, low: null, high: null, protein: 4, carbs: 18, fat: 1, ...over,
 });
-const tracker = (over: Partial<Tracker> = {}): Tracker => ({ foods: [], days: [], sessions: [], targets: [], ...over });
+const tracker = (over: Partial<Tracker> = {}): Tracker => ({ foods: [], days: [], sessions: [], targets: [], body: [], ...over });
 const session = { date: "2026-01-05", name: "Legs", start: null, end: null, minutes: 10, sets: 3, details: "" };
 
 describe("addUp", () => {
@@ -60,6 +60,36 @@ describe("dayFor", () => {
   it("orders foods by time, with unknown times last", () => {
     const foods = [food({ food: "c" }), food({ food: "b", time: "13:00" }), food({ food: "a", time: "08:10" })];
     expect(dayFor(tracker({ foods }), "2026-01-05").foods.map((f) => f.food)).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("maintenanceFor", () => {
+  const body = { from: "2026-01-01", kg: 70, cm: 170, birthYear: 1996, sex: "Male" as const };
+  const day = (steps: number | null, minutes: number | null) => dayFor(tracker({
+    days: [{ date: "2026-01-05", type: null, steps }],
+    sessions: minutes === null ? [] : [{ ...session, minutes }],
+  }), "2026-01-05");
+  it("adds resting, walking and gym", () => {
+    // Resting: 700 + 1062.5 - 150 + 5 = 1617.5. Walking: 7.038 km. Gym: half an hour.
+    const m = maintenanceFor(body, day(10_000, 30))!;
+    expect(m.base).toBeCloseTo(1941);
+    expect(m.walking).toBeCloseTo(246.33);
+    expect(m.gym).toBeCloseTo(140);
+    expect(m.total).toBeCloseTo(2327.33);
+  });
+  it("tells missing steps from no steps", () => {
+    expect(maintenanceFor(body, day(null, null))?.walking).toBeNull();
+    expect(maintenanceFor(body, day(0, null))?.walking).toBe(0);
+  });
+  it("gives nothing rather than a guess when a detail is missing", () => {
+    expect(maintenanceFor({ ...body, sex: null }, day(0, 0))).toBeNull();
+    expect(maintenanceFor(null, day(0, 0))).toBeNull();
+  });
+  it("uses the weight in force on the day, or the first one before that", () => {
+    const rows = [{ ...body, from: "2026-02-01", kg: 72 }, body];
+    expect(bodyFor(rows, "2026-02-03")?.kg).toBe(72);
+    expect(bodyFor(rows, "2026-01-31")?.kg).toBe(70);
+    expect(bodyFor(rows, "2025-12-01")?.kg).toBe(70);
   });
 });
 

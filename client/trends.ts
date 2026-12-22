@@ -1,4 +1,4 @@
-import { type Day, type Tracker, average, dayFor, daysBetween, shiftDate, targetFor } from "../src/model.ts";
+import { type Day, type Tracker, average, bodyFor, dayFor, daysBetween, maintenanceFor, shiftDate, targetFor } from "../src/model.ts";
 import { type ChartOptions, type Point, columnChart } from "./chart.ts";
 import { h } from "./dom.ts";
 import { dayAndDate, duration, grams, num, shortDate } from "./format.ts";
@@ -68,6 +68,10 @@ export function trendsView(data: Tracker, from: string, to: string, days: number
   const kcalTarget = average(logged.map((r) => r.kcalTarget));
   const protein = average(logged.map((r) => r.protein));
   const proteinTarget = average(logged.map((r) => r.proteinTarget));
+  // Without steps the estimate is too low, so those days are left out.
+  const kept = logged.filter((r) => r.day.steps !== null)
+    .map((r) => maintenanceFor(bodyFor(data.body, r.day.date), r.day)?.total ?? null).filter((v) => v !== null);
+  const maintenance = average(kept);
   const steps = average(rows.map((r) => r.day.steps));
   const sessions = rows.flatMap((r) => r.day.sessions);
   const minutes = average(sessions.map((s) => s.minutes));
@@ -78,7 +82,8 @@ export function trendsView(data: Tracker, from: string, to: string, days: number
 
   const charts: ChartOptions[] = [
     {
-      title: "Calories", unit: "kcal", summary: against(kcal, kcalTarget, kcalUnit), empty: "No food logged in this period.",
+      title: "Calories", unit: "kcal", summary: against(kcal, kcalTarget, kcalUnit) + (maintenance === null ? ""
+        : `. Maintenance about ${kcalUnit(Math.round(maintenance / 10) * 10)}${kept.length < logged.length ? ` on the ${kept.length} of those days with steps` : ""}`), empty: "No food logged in this period.",
       noteTitle: size === 1 ? "Likely range" : undefined,
       points: pointsFor(rows, size, {
         value: (r) => r.kcal, target: (r) => r.kcalTarget,

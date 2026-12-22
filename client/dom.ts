@@ -18,6 +18,9 @@ export const h = (tag: string, props: Props = {}, ...children: Child[]): HTMLEle
 export const s = (tag: string, props: Props = {}, ...children: Child[]): SVGElement =>
   fill(document.createElementNS("http://www.w3.org/2000/svg", tag), props, children);
 
+/** A page title, set smaller when the word is too long to sit beside the arrows on a phone. */
+export const heading = (name: string): HTMLElement => h("h1", { class: name.length > 7 && "long" }, name);
+
 /** Sets a style through the DOM, because the page's security policy blocks style attributes. */
 export function styled(el: HTMLElement, name: string, value: string): HTMLElement {
   el.style.setProperty(name, value);

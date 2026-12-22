@@ -1,4 +1,5 @@
 import { type DayType, shiftDate, type Tracker } from "../src/model.ts";
+import { calendarView } from "./calendar.ts";
 import { load } from "./data.ts";
 import { h } from "./dom.ts";
 import { localToday } from "./format.ts";
@@ -10,6 +11,7 @@ const tabs = document.querySelector<HTMLElement>("#tabs")!;
 
 let today = localToday();
 let date = today;
+let month = today.slice(0, 7);
 let range = 30;
 let shown: { draw: () => HTMLElement } | undefined;
 let request = 0;
@@ -30,7 +32,22 @@ function setPlan(d: string, type: DayType): void {
   try { localStorage.setItem(planKey(d), type); } catch { /* As above. */ }
 }
 
-const onTrends = () => location.hash === "#trends";
+type Tab = "today" | "calendar" | "trends";
+const TABS: [Tab, string][] = [["today", "Today"], ["calendar", "Calendar"], ["trends", "Trends"]];
+const tab = (): Tab => TABS.find(([id]) => location.hash === `#${id}`)?.[0] ?? "today";
+
+function period(on: Tab): [from: string, to: string] {
+  if (on === "trends") return [shiftDate(today, -range), shiftDate(today, -1)];
+  if (on === "calendar") return [`${month}-01`, shiftDate(`${shiftDate(`${month}-28`, 4).slice(0, 7)}-01`, -1)];
+  return [date, date];
+}
+
+/** Opens a day on the Today tab, from anywhere. */
+function open(day: string): void {
+  date = day;
+  if (tab() === "today") void show();
+  else location.hash = "#today";
+}
 
 function chartWidth(): number {
   // Two columns of charts on a wide screen, one on a phone. Matches app.css.
@@ -39,8 +56,10 @@ function chartWidth(): number {
   return Math.max(240, Math.floor(wide ? (label - 40) / 2 : label));
 }
 
-function drawer(data: Tracker, from: string, to: string): () => HTMLElement {
-  if (onTrends())
+function drawer(on: Tab, data: Tracker, from: string, to: string): () => HTMLElement {
+  if (on === "calendar")
+    return () => calendarView(data, month, today, { open, go(next) { month = next; void show(); } });
+  if (on === "trends")
     return () => trendsView(data, from, to, range, chartWidth(), (days) => { range = days; void show(); });
   return () => todayView(data, date, today, planFor(date), {
     go(days) { date = shiftDate(date, days); void show(); },
@@ -59,19 +78,19 @@ function paint(): void {
 
 async function show(force = false): Promise<void> {
   const mine = ++request;
-  const trends = onTrends();
-  tabs.replaceChildren(
-    h("a", { href: "#today", "aria-current": trends ? undefined : "page" }, "Today"),
-    h("a", { href: "#trends", "aria-current": trends ? "page" : undefined }, "Trends"),
-  );
-  const to = trends ? shiftDate(today, -1) : date;
-  const from = trends ? shiftDate(today, -range) : date;
+  const on = tab();
+  tabs.replaceChildren(...TABS.map(([id, name]) => h("a", {
+    href: `#${id}`, "aria-current": id === on ? "page" : undefined,
+    // The Today tab always means today, even after looking at another day.
+    onclick: id === "today" ? (e) => { e.preventDefault(); open(today); } : undefined,
+  }, name)));
+  const [from, to] = period(on);
   view.setAttribute("aria-busy", "true");
   if (!shown) view.replaceChildren(h("p", { class: "notice" }, "Loading from Notion"));
   try {
     const data = await load(from, to, force);
     if (mine !== request) return;
-    shown = { draw: drawer(data, from, to) };
+    shown = { draw: drawer(on, data, from, to) };
     paint();
   } catch (err) {
     if (mine !== request) return;
