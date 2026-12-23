@@ -6,9 +6,9 @@
  *   page      behind the label         on-page  text straight on the page
  *   paper     the label itself         ink      text and rules
  *   quiet     secondary text           track    empty part of meters, gridlines
- *   accent    meters on Today          focus    keyboard focus ring
- *   training, rest   chart columns by day type; must be easy to tell apart
- *   mixed     weekly chart columns
+ *   accent    meters and bars          focus    keyboard focus ring
+ *   goal      grey bars in Trends that reach the target
+ *   training  gym dots in Calendar
  */
 :root { color-scheme: light dark; }
 
@@ -19,11 +19,10 @@
   --ink: light-dark(#141413, #faf9f5);
   --quiet: light-dark(#5e5d59, #b0aea5);
   --track: light-dark(#e3e0d5, #3d3d3a);
+  --goal: light-dark(#dcd8cb, #45443f);
   --accent: light-dark(#cc6644, #d97757);
   --focus: light-dark(#4a86c5, #6a9bcc);
   --training: light-dark(#cc6644, #cc6644);
-  --rest: light-dark(#4a86c5, #4a86c5);
-  --mixed: light-dark(#73726c, #94928a);
 }
 
 [data-palette="packet"] {
@@ -33,9 +32,8 @@
   --ink: light-dark(#000, #f6f2e6);
   --quiet: light-dark(#595959, #aea998);
   --track: light-dark(#e4e4e4, #3a3830);
+  --goal: light-dark(#d6d6d6, #45423a);
   --accent: light-dark(#000, #f6f2e6);
   --focus: light-dark(#257de0, #338ced);
   --training: light-dark(#257de0, #338ced);
-  --rest: light-dark(#f47230, #e76624);
-  --mixed: light-dark(#6b6b6b, #98948a);
 }

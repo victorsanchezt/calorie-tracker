@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { scaleFor } from "../client/chart.ts";
-import { pointsFor, rowsFor } from "../client/trends.ts";
+import { stepFor } from "../client/chart.ts";
+import { partsOf } from "../client/data.ts";
+import { averages, pointsFor, rangeStart, rowsFor } from "../client/trends.ts";
 import { type Food, type Tracker, addUp, bodyFor, dayFor, isDate, isTypeOpen, maintenanceFor, shiftDate, targetFor } from "../src/model.ts";
 
 const food = (over: Partial<Food> = {}): Food => ({
@@ -94,14 +95,50 @@ describe("maintenanceFor", () => {
 });
 
 describe("trends", () => {
+  const kcal = { value: (r: ReturnType<typeof rowsFor>[number]) => r.eaten?.kcal ?? null, target: (r: ReturnType<typeof rowsFor>[number]) => r.target?.kcal ?? null };
+  const none = { protein: null, carbs: null, fat: null };
+  const targets = [
+    { from: "2025-01-01", type: "Rest" as const, kcal: 200, ...none },
+    { from: "2025-01-01", type: "Training" as const, kcal: 400, ...none },
+  ];
   it("treats a day with no food as a gap, not as zero", () => {
-    const rows = rowsFor(tracker({ foods: [food()] }), "2026-01-05", "2026-01-11");
-    expect(rows.map((r) => r.kcal)).toEqual([100, null, null, null, null, null, null]);
-    expect(pointsFor(rows, 7, { value: (r) => r.kcal })[0]?.value).toBe(100);
+    const rows = rowsFor(tracker({ foods: [food()], targets }), "2026-01-05", "2026-01-11");
+    expect(rows.map(kcal.value)).toEqual([100, null, null, null, null, null, null]);
+    expect(averages(rows, kcal)).toEqual({ value: 100, target: 200 });
   });
-  it("gives the axis clean steps that cover the data", () => {
-    expect(scaleFor(2900)).toEqual({ top: 3000, step: 1000 });
-    expect(scaleFor(0).top).toBeGreaterThan(0);
+  it("shows today but keeps it out of the average", () => {
+    const foods = [food({ kcal: 300 }), food({ date: "2026-01-06", kcal: 50 })];
+    const rows = rowsFor(tracker({ foods, targets }), "2026-01-05", "2026-01-06");
+    expect(averages(rows, kcal).value).toBe(300);
+    expect(pointsFor(rows, "7d", kcal).map((p) => [p.label, p.value, p.now])).toEqual([["Mon", 300, false], ["Today", 50, true]]);
+  });
+  it("uses the target picked for today until a session is logged", () => {
+    const rows = rowsFor(tracker({ targets }), "2026-01-05", "2026-01-06", "Training");
+    expect(rows.map(kcal.target)).toEqual([200, 400]);
+  });
+  it("covers each range with whole bars", () => {
+    const today = "2026-03-10";
+    const bars = (["7d", "4w", "6m", "1y"] as const).map((range) => pointsFor(rowsFor(tracker(), rangeStart(range, today), today), range, kcal).length);
+    expect(bars).toEqual([7, 28, 26, 12]);
+    expect(rangeStart("1y", today)).toBe("2025-04-01");
+  });
+  it("shows today alone when a month has just started", () => {
+    const rows = rowsFor(tracker({ foods: [food({ date: "2026-03-01" })] }), rangeStart("1y", "2026-03-01"), "2026-03-01");
+    expect(pointsFor(rows, "1y", kcal).at(-1)).toMatchObject({ label: "Mar", value: 100, now: true });
+  });
+  it("adds gym time up over a week instead of averaging it", () => {
+    const sessions = [{ ...session, minutes: 30 }, { ...session, date: "2026-01-07", minutes: 40 }];
+    const rows = rowsFor(tracker({ sessions }), "2026-01-05", "2026-01-11");
+    expect(pointsFor(rows, "6m", { value: (r) => r.day.sessions[0]?.minutes ?? null, total: true })[0]?.value).toBe(70);
+  });
+  it("loads a long period in parts that meet without gaps or overlaps", () => {
+    const parts = partsOf("2025-04-01", "2026-03-10");
+    parts.slice(1).forEach(([, to], i) => expect(shiftDate(to, 1)).toBe(parts[i]![0]));
+    expect(parts[0]![1]).toBe("2026-03-10");
+    expect(parts.at(-1)![0] <= "2025-04-01").toBe(true);
+  });
+  it("gives the axis clean steps", () => {
+    expect([2900, 160, 0].map(stepFor)).toEqual([1000, 50, 0.5]);
   });
 });
 

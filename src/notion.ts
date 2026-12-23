@@ -26,7 +26,7 @@ const dayType = (p?: Json): DayType | null => {
   return v === "Training" || v === "Rest" ? v : null;
 };
 
-async function post(token: string, path: string, body: Json, retry = true): Promise<Json> {
+async function post(token: string, path: string, body: Json, retries = 2): Promise<Json> {
   const res = await fetch(API + path, {
     method: "POST",
     headers: {
@@ -38,10 +38,10 @@ async function post(token: string, path: string, body: Json, retry = true): Prom
   });
   if (res.ok) return res.json();
   await res.body?.cancel();
-  if (retry && (res.status === 429 || res.status === 503)) {
+  if (retries && [429, 503, 529].includes(res.status)) {
     const wait = Math.min(Number(res.headers.get("Retry-After")) || 1, 5);
     await new Promise((r) => setTimeout(r, wait * 1000));
-    return post(token, path, body, false);
+    return post(token, path, body, retries - 1);
   }
   if (res.status === 401) throw new SetupError("Notion did not accept the token. Check NOTION_TOKEN in Cloudflare.");
   if (res.status === 403) throw new SetupError("The Notion connection needs permission to read content.");
@@ -79,6 +79,8 @@ export async function readTracker(
   ids: Record<Names, string>,
   from: string,
   to: string,
+  /** Older parts of a long period don't need the targets and body details again. */
+  settings = true,
 ): Promise<Tracker> {
   const between = {
     filter: {
@@ -94,8 +96,8 @@ export async function readTracker(
     rows("Meals", { ...between, sorts: [{ timestamp: "created_time", direction: "ascending" }] }),
     rows("Days", between),
     rows("Gym sessions", between),
-    rows("Targets", {}),
-    rows("Body", {}),
+    settings ? rows("Targets", {}) : [],
+    settings ? rows("Body", {}) : [],
   ]);
   return {
     foods: foods.map((p) => ({

@@ -1,10 +1,10 @@
 import { type DayType, shiftDate, type Tracker } from "../src/model.ts";
 import { calendarView } from "./calendar.ts";
-import { load } from "./data.ts";
+import { load, loadHistory } from "./data.ts";
 import { h } from "./dom.ts";
 import { localToday } from "./format.ts";
 import { todayView } from "./today.ts";
-import { trendsView } from "./trends.ts";
+import { MACROS, type Macro, type Range, type Units, rangeStart, trendsView } from "./trends.ts";
 
 const view = document.querySelector<HTMLElement>("#view")!;
 const tabs = document.querySelector<HTMLElement>("#tabs")!;
@@ -12,7 +12,7 @@ const tabs = document.querySelector<HTMLElement>("#tabs")!;
 let today = localToday();
 let date = today;
 let month = today.slice(0, 7);
-let range = 30;
+let range: Range = "7d";
 let shown: { draw: () => HTMLElement } | undefined;
 let request = 0;
 
@@ -32,12 +32,27 @@ function setPlan(d: string, type: DayType): void {
   try { localStorage.setItem(planKey(d), type); } catch { /* As above. */ }
 }
 
+// How Trends was last set up, also kept on this phone.
+function kept<T extends string>(key: string, allowed: readonly T[]): T {
+  try {
+    const value = localStorage.getItem(key) as T;
+    if (allowed.includes(value)) return value;
+  } catch { /* As above. */ }
+  return allowed[0]!;
+}
+let macro: Macro = kept("macro", MACROS);
+let units: Units = kept("units", ["amount", "percent"]);
+function keep(key: string, value: string): void {
+  try { localStorage.setItem(key, value); } catch { /* As above. */ }
+  paint();
+}
+
 type Tab = "today" | "calendar" | "trends";
 const TABS: [Tab, string][] = [["today", "Today"], ["calendar", "Calendar"], ["trends", "Trends"]];
 const tab = (): Tab => TABS.find(([id]) => location.hash === `#${id}`)?.[0] ?? "today";
 
 function period(on: Tab): [from: string, to: string] {
-  if (on === "trends") return [shiftDate(today, -range), shiftDate(today, -1)];
+  if (on === "trends") return [rangeStart(range, today), today];
   if (on === "calendar") return [`${month}-01`, shiftDate(`${shiftDate(`${month}-28`, 4).slice(0, 7)}-01`, -1)];
   return [date, date];
 }
@@ -60,7 +75,11 @@ function drawer(on: Tab, data: Tracker, from: string, to: string): () => HTMLEle
   if (on === "calendar")
     return () => calendarView(data, month, today, { open, go(next) { month = next; void show(); } });
   if (on === "trends")
-    return () => trendsView(data, from, to, range, chartWidth(), (days) => { range = days; void show(); });
+    return () => trendsView(data, from, to, { range, macro, units, plan: planFor(to) }, chartWidth(), {
+      setRange(next) { range = next; void show(); },
+      setMacro(next) { macro = next; keep("macro", next); },
+      setUnits(next) { units = next; keep("units", next); },
+    });
   return () => todayView(data, date, today, planFor(date), {
     go(days) { date = shiftDate(date, days); void show(); },
     setPlan(type) { setPlan(date, type); paint(); },
@@ -76,6 +95,10 @@ function paint(): void {
   if (at >= 0) buttons()[at]?.focus();
 }
 
+function progress(done: number, of: number): void {
+  view.replaceChildren(h("p", { class: "notice", role: "status" }, `Loading older days, ${Math.round((done / of) * 100)}%`));
+}
+
 async function show(force = false): Promise<void> {
   const mine = ++request;
   const on = tab();
@@ -88,7 +111,14 @@ async function show(force = false): Promise<void> {
   view.setAttribute("aria-busy", "true");
   if (!shown) view.replaceChildren(h("p", { class: "notice" }, "Loading from Notion"));
   try {
-    const data = await load(from, to, force);
+    const data = on === "trends"
+      ? await loadHistory(from, to, (done, of) => {
+        if (mine !== request) return false;
+        // Months can take a while the first time, so say how far it is.
+        if (of > 1) progress(done, of);
+        return true;
+      })
+      : await load(from, to, force);
     if (mine !== request) return;
     shown = { draw: drawer(on, data, from, to) };
     paint();
