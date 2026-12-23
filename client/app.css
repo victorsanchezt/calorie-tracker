@@ -78,30 +78,34 @@ b, strong { font-weight: 800; }
 .sets { padding-top: 6px; font-size: 0.9375rem; }
 .sets li { padding: 3px 0; overflow-wrap: anywhere; }
 
-.trends header .switch { margin: 10px 0; }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; border-top: 14px solid var(--ink); padding: 10px 0; font-size: 0.875rem; }
-.legend li::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; background: var(--mixed); }
-.legend .training::before { background: var(--training); }
-.legend .rest::before { background: var(--rest); }
-.legend .target::before { height: 2px; vertical-align: 4px; background: var(--ink); }
+.label.trends h1 { font-size: min(10vw, 2.25rem); }
+.trends .row { align-items: center; }
+.trends h2 { font-size: 1.375rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1.2; }
+.trends .switch button { min-height: 36px; font-size: 0.9375rem; }
+.trends .row .switch button { padding: 0 min(2.5vw, 10px); white-space: nowrap; }
+.trends section + section, .trends .key + section { border-top: 1px solid var(--track); margin-top: 12px; padding-top: 12px; }
+.trends section > .switch { margin-bottom: 8px; }
+.trends > footer { border-top: 1px solid var(--track); margin-top: 12px; color: var(--quiet); }
+.trends > footer p { padding-bottom: 6px; }
 
-.chart { border-top: 7px solid var(--ink); padding: 8px 0 12px; }
-.chart h2 { font-size: 1.5rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1.2; }
-.readout { min-height: 2.8em; font-size: 0.9375rem; }
-.chart svg:focus:not(:focus-visible) { outline: none; }
+.readout { font-size: 0.9375rem; margin: 2px 0 6px; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.readout strong { color: var(--ink); }
 .chart svg { display: block; touch-action: pan-y; overflow: visible; }
+.chart svg:focus:not(:focus-visible) { outline: none; }
 .chart text { font-size: 12px; fill: var(--quiet); font-variant-numeric: tabular-nums; }
-.grid { stroke: var(--track); }
-.baseline { stroke: var(--quiet); }
-.target { stroke: var(--ink); stroke-width: 2; }
-rect.training { fill: var(--training); }
-rect.rest { fill: var(--rest); }
-rect.mixed { fill: var(--mixed); }
-/* Days touch, so soft edges would show as faint seams. */
-.column rect { shape-rendering: crispEdges; }
-.selecting .column:not(.selected) { opacity: 0.35; }
-.chart details { margin-top: 6px; font-size: 0.875rem; }
-.chart summary { cursor: pointer; padding: 8px 0; color: var(--quiet); }
+.chart text.today { font-weight: 700; fill: var(--ink); }
+.rule { stroke: var(--track); }
+.goal { fill: var(--goal); }
+.goal.none { opacity: 0.45; }
+.fill { fill: var(--accent); }
+.fill.now { opacity: 0.55; }
+.notch { stroke: var(--paper); stroke-width: 2; }
+circle.gym { fill: var(--ink); }
+.selecting .column:not(.selected) { opacity: 0.4; }
+.trends .key { border: 0; margin: 8px 0 0; padding: 0; font-size: 0.8125rem; color: var(--quiet); }
+.trends .key .gym::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 5px 2px 0; border-radius: 50%; background: var(--ink); }
+.trends summary { cursor: pointer; padding: 8px 0; }
+caption { text-align: left; font-weight: 700; color: var(--ink); padding-top: 12px; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { text-align: right; padding: 5px 0 5px 8px; border-top: 1px solid var(--track); font-weight: 400; }
 thead th { font-weight: 700; border: 0; }
@@ -137,5 +141,7 @@ tr > :first-child { text-align: left; padding-left: 0; }
 /* Matches chartWidth() in app.ts. */
 @media (min-width: 900px) {
   .label.trends { width: min(100% - 16px, 960px); }
-  .charts { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; }
+  .charts { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; align-items: end; }
+  .trends .charts .key { grid-column: 1 / -1; }
+  .trends section + section, .trends .key + section { border-top: 0; }
 }

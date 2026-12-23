@@ -42,7 +42,7 @@ async function data(url: URL, env: Env): Promise<Response> {
     return json({ error: "The Notion token is missing. Add NOTION_TOKEN as a secret in Cloudflare." }, 503);
   try {
     sources ??= findSources(env.NOTION_TOKEN);
-    return json(await readTracker(env.NOTION_TOKEN, await sources, from, to));
+    return json(await readTracker(env.NOTION_TOKEN, await sources, from, to, url.searchParams.get("log") !== "only"));
   } catch (err) {
     sources = undefined;
     if (err instanceof SetupError) return json({ error: err.message }, 503);

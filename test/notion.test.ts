@@ -65,6 +65,11 @@ describe("readTracker", () => {
     ]));
     expect((await readTracker(TOKEN, ids, "2026-01-05", "2026-01-05")).targets).toHaveLength(1);
   });
+  it("skips the settings when only the log is asked for", async () => {
+    const mock = mockFetch(empty);
+    await readTracker(TOKEN, ids, "2026-01-05", "2026-01-05", false);
+    expect(mock.mock.calls.map(([url]) => url.split("/").at(-2))).toEqual(["m", "d", "g"]);
+  });
   it("waits and tries once more when Notion is busy", async () => {
     let first = true;
     const mock = mockFetch(() => {

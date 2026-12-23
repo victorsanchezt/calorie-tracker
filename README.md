@@ -4,7 +4,7 @@ A personal dashboard for calories, macros, gym sessions and steps. Meals are log
 
 - **Today** compares what was eaten with that day's target. Food values are estimates, and a hatched bar shows the likely range when portions were guessed.
 - **Calendar** shows a month with three dots a day for breakfast, lunch and dinner, and one for a gym session.
-- **Trends** shows calories, protein, gym time and steps over 7 days, 30 days or 12 weeks.
+- **Trends** shows calories and one macro at a time, each bar inside a grey one that reaches the target, with gym time and steps below. The averages switch between amounts and percent of target. 7 days and 4 weeks have a bar per day, 6 months a bar per week and 1 year a bar per month.
 
 ## Privacy
 
@@ -33,7 +33,8 @@ A target applies from its From date until a later row of the same day type start
 
 - A day's range adds up every low value and every high value, so it assumes all guesses are off the same way. The real total should rarely fall outside it.
 - Day type comes from Days. If it is empty, any gym session makes it a training day. Until a session is logged, today starts with the rest target and lets you switch; that choice stays on the device.
-- In Trends, a day without food is a gap, not zero. Days without a day type count as rest days.
+- In Trends, a day without food is a gap, not zero. Days without a day type count as rest days. Today shows as a paler bar and stays out of the averages until it's over.
+- Long periods load four weeks at a time, which keeps each request inside the limits of Cloudflare's free plan and of Notion.
 - Maintenance is an estimate of the calories that keep weight steady, and is separate from the target. It adds three parts:
   - Resting calories from the Mifflin-St Jeor equation, times 1.2 for digestion and everyday moving about.
   - Walking: 0.5 kcal per kg per km above resting, with a step length of 0.414 times height.
